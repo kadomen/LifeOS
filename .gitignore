@@ -20,6 +20,9 @@
 # production
 /build
 
+# local database (kişisel veriler)
+/data
+
 # misc
 .DS_Store
 *.pem

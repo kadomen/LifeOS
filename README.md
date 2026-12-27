@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LifeOS
 
-## Getting Started
+Kişisel yaşam işletim sistemi: görevlerini, alışkanlıklarını, antrenmanlarını, finansal kayıtlarını ve ders/çalışma takibini tek bir yerde topla.
 
-First, run the development server:
+Tek kullanıcı için tasarlandı; tüm veriler bu bilgisayarda, proje klasöründeki `data/lifeos.db` SQLite dosyasında saklanır.
+
+## Çalıştırma
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ardından tarayıcıda [http://localhost:3000](http://localhost:3000) adresini aç.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Üretim modu için:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm run start
+```
 
-## Learn More
+## Modüller
 
-To learn more about Next.js, take a look at the following resources:
+| Sayfa | Yol | Neler yapılabilir? |
+| --- | --- | --- |
+| Genel Bakış | `/` | Günün özeti: görevler, alışkanlıklar, haftalık antrenman, aylık bakiye, ders süresi, son 7 gün grafiği ve son işlemler |
+| Görevler | `/gorevler` | Görev ekleme (kategori, öncelik, son tarih, açıklama), tamamlama/geri alma, silme, durum filtreleri |
+| Alışkanlıklar | `/aliskanliklar` | Emoji/renk/hedefle alışkanlık ekleme, haftalık 7 günlük işaretleme ızgarası, seri (streak) takibi, silme |
+| Antrenman | `/antrenman` | Tür, süre, kalori, şiddet ve notla antrenman kaydı; haftalık özet, son 7 gün grafiği, tür dağılımı |
+| Finans | `/finans` | Gelir/gider ekleme, ay bazında gezinme, gelir-gider-net ve tasarruf oranı, kategori bazlı halka grafik |
+| Ders & Çalışma | `/ders` | Pomodoro zamanlayıcı (25/45/60 dk; süre bitince otomatik kayıt), manuel oturum ekleme, ders dağılımı, son 7 gün grafiği |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Teknoloji
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Next.js 16** (App Router, Turbopack) + **React 19** + **TypeScript**
+- **Tailwind CSS 4** ile koyu temalı arayüz
+- **SQLite**: Node.js'in yerleşik `node:sqlite` modülü (ek native bağımlılık yok)
+- **lucide-react** ikonları; grafikler bağımlılık olmadan saf CSS/SVG
 
-## Deploy on Vercel
+## Proje Yapısı
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+src/
+  actions/        Sunucu aksiyonları (ekleme, silme, işaretleme)
+  app/            Sayfalar (App Router)
+    page.tsx          Genel Bakış
+    gorevler/         Görevler
+    aliskanliklar/    Alışkanlıklar
+    antrenman/        Antrenman
+    finans/           Finans
+    ders/             Ders & Çalışma
+  components/     Arayüz bileşenleri (Sidebar, grafikler, Pomodoro, form butonları)
+  lib/            Veritabanı, sorgular, tarih/format yardımcıları, sabitler, tipler
+data/
+  lifeos.db       Yerel SQLite veritabanı (git'e dahil edilmez, ilk çalıştırmada otomatik oluşur)
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Yedekleme
+
+Tüm verilerin tek dosyada: `data/lifeos.db`. Bu dosyayı kopyalayarak yedek alabilir veya başka bir bilgisayara taşıyabilirsin.
+
+## Olası Sonraki Adımlar
+
+- Görev ve diğer kayıtlarda düzenleme (edit) desteği
+- Alışkanlıklarda geçmiş haftalara göz atma
+- Finans için bütçe limitleri ve tekrarlayan işlemler
+- Aylık/haftalık raporlar ve dışa aktarma (CSV)
+- Veri yedeği alma / geri yükleme ekranı
