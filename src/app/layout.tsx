@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
-import { Sidebar } from "@/components/Sidebar";
+import { AppShell } from "@/components/AppShell";
+import { getNotifications } from "@/lib/notifications";
+import { getSetting } from "@/lib/queries";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin", "latin-ext"],
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin", "latin-ext"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -19,22 +23,23 @@ export const metadata: Metadata = {
     template: "%s · LifeOS",
   },
   description:
-    "Kişisel yaşam işletim sistemi: görevler, alışkanlıklar, antrenman, finans ve ders takibi.",
+    "Kişisel yaşam işletim sistemi: görevler, alışkanlıklar, hedefler, antrenman, finans, ders ve notlar tek bir yerde.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // Profil adı ve bildirimler mevcut yerel verilerden türetilir
+  const profileName = getSetting("display_name", "Abdul");
+  const notifications = getNotifications();
+
   return (
     <html
       lang="tr"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full">
-        <Sidebar />
-        <main className="min-h-screen lg:pl-64">
-          <div className="mx-auto w-full max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-10 lg:pt-10">
-            {children}
-          </div>
-        </main>
+        <AppShell profileName={profileName} notifications={notifications}>
+          {children}
+        </AppShell>
       </body>
     </html>
   );

@@ -97,18 +97,18 @@ export default async function FinancePage({
           <Link
             href={`/finans?ay=${prevMonth}`}
             aria-label="Önceki ay"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-slate-300 transition hover:bg-white/[0.07]"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-line/70 bg-elevated/30 text-ink/80 transition hover:bg-elevated/70"
           >
             <ChevronLeft className="h-4 w-4" />
           </Link>
-          <div className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-2">
-            <CalendarDays className="h-4 w-4 text-amber-300" />
-            <span className="text-sm font-semibold text-slate-100">{formatMonthLabel(ym)}</span>
+          <div className="flex items-center gap-2 rounded-xl border border-line/70 bg-elevated/30 px-4 py-2">
+            <CalendarDays className="h-4 w-4 text-warning" />
+            <span className="text-sm font-semibold text-ink">{formatMonthLabel(ym)}</span>
           </div>
           <Link
             href={`/finans?ay=${nextMonth}`}
             aria-label="Sonraki ay"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-slate-300 transition hover:bg-white/[0.07]"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-line/70 bg-elevated/30 text-ink/80 transition hover:bg-elevated/70"
           >
             <ChevronRight className="h-4 w-4" />
           </Link>
@@ -116,7 +116,7 @@ export default async function FinancePage({
         {ym !== thisMonth ? (
           <Link
             href="/finans"
-            className="rounded-lg border border-indigo-400/20 bg-indigo-500/10 px-3 py-1.5 text-xs font-medium text-indigo-300 transition hover:bg-indigo-500/20"
+            className="rounded-lg border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary-soft transition hover:bg-primary/20"
           >
             Bu aya dön
           </Link>
@@ -156,7 +156,7 @@ export default async function FinancePage({
 
       {/* Yeni işlem */}
       <Card className="mb-6">
-        <h2 className="mb-4 text-base font-semibold text-slate-100">Yeni İşlem Ekle</h2>
+        <h2 className="mb-4 text-base font-semibold text-ink">Yeni İşlem Ekle</h2>
         <form action={createTransaction} className="grid grid-cols-2 gap-4 lg:grid-cols-12">
           <div className="lg:col-span-2">
             <label htmlFor="t-type" className={labelCls}>
@@ -228,13 +228,13 @@ export default async function FinancePage({
             </SubmitButton>
           </div>
         </form>
-        <p className="mt-3 text-xs text-slate-500">
+        <p className="mt-3 text-xs text-muted/80">
           İpucu: Kategori listesinden türüne uygun olanı seç. Örn. gider için &quot;Yemek&quot;,
           gelir için &quot;Maaş&quot;.
         </p>
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         {/* Gider dağılımı */}
         <Card className="lg:col-span-2">
           <SectionTitle
@@ -277,13 +277,13 @@ export default async function FinancePage({
                 return (
                   <li
                     key={t.id}
-                    className="flex items-center gap-3 rounded-xl border border-white/[0.05] bg-white/[0.02] px-4 py-3 transition hover:bg-white/[0.04]"
+                    className="flex items-center gap-3 rounded-xl border border-line/70 bg-elevated/30 px-4 py-3 transition hover:bg-elevated/70"
                   >
                     <span
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
                         isIncome
-                          ? "bg-emerald-500/15 text-emerald-300"
-                          : "bg-rose-500/15 text-rose-300"
+                          ? "bg-positive/15 text-positive"
+                          : "bg-negative/15 text-negative"
                       }`}
                     >
                       {isIncome ? (
@@ -293,7 +293,7 @@ export default async function FinancePage({
                       )}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-slate-100">
+                      <p className="truncate text-sm font-medium text-ink">
                         {t.description || t.category}
                       </p>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5">
@@ -301,12 +301,12 @@ export default async function FinancePage({
                           {isIncome ? "Gelir" : "Gider"}
                         </Badge>
                         <Badge tone="slate">{t.category}</Badge>
-                        <span className="text-[11px] text-slate-500">{formatShort(t.date)}</span>
+                        <span className="text-[11px] text-muted/80">{formatShort(t.date)}</span>
                       </div>
                     </div>
                     <span
                       className={`shrink-0 text-sm font-semibold tabular-nums ${
-                        isIncome ? "text-emerald-300" : "text-rose-300"
+                        isIncome ? "text-positive" : "text-negative"
                       }`}
                     >
                       {isIncome ? "+" : "−"}

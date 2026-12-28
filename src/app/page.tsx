@@ -1,422 +1,441 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 import {
-  ArrowRight,
   BookOpen,
-  Check,
   Dumbbell,
-  ListChecks,
   Repeat2,
+  ListChecks,
   Wallet,
 } from "lucide-react";
-import { toggleTask } from "@/actions/tasks";
-import { toggleHabit } from "@/actions/habits";
-import { BarChart } from "@/components/charts";
+import { DashboardWidgets, type DashboardWidget } from "@/components/dashboard/DashboardWidgets";
+import { WelcomeHero } from "@/components/dashboard/WelcomeHero";
 import {
-  Badge,
-  Card,
-  EmptyState,
-  SectionTitle,
-  StatCard,
-  type BadgeTone,
-} from "@/components/ui";
-import { PRIORITY_LABEL, workoutTypeInfo } from "@/lib/constants";
+  GoalsWidget,
+  HabitsWidget,
+  RecentActivityWidget,
+  StudyStatsWidget,
+  TasksWidget,
+  UpcomingWidget,
+  WeeklyActivityWidget,
+  WorkoutsWidget,
+  type ActivityItem,
+  type UpcomingItem,
+} from "@/components/dashboard/widgets";
+import type { DualBarDatum } from "@/components/charts";
+import { StatCard } from "@/components/ui";
 import {
+  addDays,
   formatFull,
   formatShort,
   lastNDays,
+  shiftMonth,
   todayStr,
   weekDays,
   weekdayShort,
 } from "@/lib/dates";
 import { formatDuration, formatMoney, formatNumber } from "@/lib/format";
+import { PRIORITY_LABEL } from "@/lib/constants";
 import {
   getActiveHabits,
+  getAllHabitLogs,
+  getCompletedTasksByDay,
   getFocusTasks,
-  getHabitLogsBetween,
+  getGoals,
+  getHabitCheckinsByDay,
+  getNotes,
+  getRecentCompletedTasks,
   getRecentTransactions,
-  getStudyBetween,
-  getTransactionsByMonth,
+  getSetting,
+  getStudySessions,
+  getTasks,
   getTasksCompletedOn,
+  getTransactionsByMonth,
+  getUpcomingTasks,
+  getWorkouts,
   getWorkoutsBetween,
 } from "@/lib/queries";
-import type { TaskPriority } from "@/lib/types";
 
+export const metadata: Metadata = { title: "Genel Bakış" };
 export const dynamic = "force-dynamic";
 
-const PRIORITY_TONE: Record<TaskPriority, BadgeTone> = {
-  yuksek: "rose",
-  orta: "amber",
-  dusuk: "slate",
-};
+function greetingFor(hour: number): string {
+  if (hour < 6) return "İyi geceler";
+  if (hour < 12) return "Günaydın";
+  if (hour < 18) return "İyi günler";
+  return "İyi akşamlar";
+}
 
-function SeeAll({ href, label = "Tümü" }: { href: string; label?: string }) {
-  return (
-    <Link
-      href={href}
-      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-slate-400 transition hover:bg-white/[0.05] hover:text-indigo-300"
-    >
-      {label}
-      <ArrowRight className="h-3.5 w-3.5" />
-    </Link>
-  );
+function capitalize(s: string): string {
+  return s.charAt(0).toLocaleUpperCase("tr-TR") + s.slice(1);
+}
+
+function sumByDay<T>(rows: T[], dayOf: (row: T) => string, valueOf: (row: T) => number) {
+  const map = new Map<string, number>();
+  for (const row of rows) {
+    const day = dayOf(row);
+    map.set(day, (map.get(day) ?? 0) + valueOf(row));
+  }
+  return map;
 }
 
 export default async function DashboardPage() {
   const today = todayStr();
+  const now = new Date();
   const week = weekDays(today);
   const weekStart = week[0];
   const weekEnd = week[6];
-  const month = today.slice(0, 7);
+  const last7 = lastNDays(7, today);
+  const weekSet = new Set(week);
+  const ym = today.slice(0, 7);
 
-  const hour = new Date().getHours();
-  const greeting =
-    hour < 6 ? "İyi geceler" : hour < 12 ? "Günaydın" : hour < 18 ? "İyi günler" : "İyi akşamlar";
+  const profileName = getSetting("display_name", "Abdul");
+  const greeting = greetingFor(now.getHours());
 
-  const focusTasks = getFocusTasks(today, 6);
-  const doneToday = getTasksCompletedOn(today);
+  /* --------------------------------- Görevler -------------------------------- */
+  const allTasks = getTasks();
+  const openTasks = allTasks.filter((t) => t.status !== "tamamlandi");
+  const completedToday = getTasksCompletedOn(today);
+  const todayOpen = openTasks.filter((t) => !t.due_date || t.due_date <= today);
+  const focusTasks = getFocusTasks(today, 7);
+  const completedByDay = getCompletedTasksByDay(last7[0]);
+  const completedDayMap = new Map(completedByDay.map((r) => [r.day, r.count]));
+  const tasksSpark = last7.map((d) => completedDayMap.get(d) ?? 0);
 
+  const todayTaskTotal = completedToday.length + todayOpen.length;
+  const overdueCount = todayOpen.filter((t) => t.due_date && t.due_date < today).length;
+
+  /* ------------------------------ Alışkanlıklar ------------------------------ */
   const habits = getActiveHabits();
-  const habitLogs = getHabitLogsBetween(weekStart, weekEnd);
-  const habitDone = new Set(habitLogs.map((l) => `${l.habit_id}|${l.date}`));
-  const habitsDoneToday = habits.filter((h) => habitDone.has(`${h.id}|${today}`)).length;
+  const allHabitLogs = getAllHabitLogs();
+  const weekHabitLogs = allHabitLogs.filter((l) => l.date >= weekStart && l.date <= weekEnd);
+  const todayDoneHabitIds = new Set(
+    allHabitLogs.filter((l) => l.date === today).map((l) => l.habit_id),
+  );
+  const habitsDoneToday = habits.filter((h) => todayDoneHabitIds.has(h.id)).length;
+  const checkinsByDay = getHabitCheckinsByDay(last7[0], today);
+  const checkinMap = new Map(checkinsByDay.map((r) => [r.date, r.count]));
+  const habitsSpark = last7.map((d) => checkinMap.get(d) ?? 0);
 
+  // En uzun güncel seri (tüm alışkanlıklar arasında)
+  const datesByHabit = new Map<number, Set<string>>();
+  for (const log of allHabitLogs) {
+    let set = datesByHabit.get(log.habit_id);
+    if (!set) {
+      set = new Set();
+      datesByHabit.set(log.habit_id, set);
+    }
+    set.add(log.date);
+  }
+  let bestStreak = 0;
+  for (const set of datesByHabit.values()) {
+    let cursor = set.has(today) ? today : addDays(today, -1);
+    let streak = 0;
+    while (set.has(cursor)) {
+      streak++;
+      cursor = addDays(cursor, -1);
+    }
+    if (streak > bestStreak) bestStreak = streak;
+  }
+
+  /* -------------------------------- Antrenman -------------------------------- */
   const weekWorkouts = getWorkoutsBetween(weekStart, weekEnd);
   const weekWorkoutMin = weekWorkouts.reduce((s, w) => s + w.duration_min, 0);
+  const weekWorkoutCal = weekWorkouts.reduce((s, w) => s + w.calories, 0);
+  const recentWorkouts = getWorkouts(3);
+  const last7Workouts = getWorkoutsBetween(last7[0], today);
+  const workoutDayMap = sumByDay(
+    last7Workouts,
+    (w) => w.date,
+    (w) => w.duration_min,
+  );
+  const workoutSpark = last7.map((d) => workoutDayMap.get(d) ?? 0);
 
-  const monthTx = getTransactionsByMonth(month);
-  const income = monthTx.filter((t) => t.type === "gelir").reduce((s, t) => s + t.amount, 0);
-  const expense = monthTx.filter((t) => t.type === "gider").reduce((s, t) => s + t.amount, 0);
-  const net = income - expense;
+  /* ---------------------------------- Finans --------------------------------- */
+  const monthTx = getTransactionsByMonth(ym);
+  const monthIncome = monthTx.filter((t) => t.type === "gelir").reduce((s, t) => s + t.amount, 0);
+  const monthExpense = monthTx.filter((t) => t.type === "gider").reduce((s, t) => s + t.amount, 0);
+  const monthNet = monthIncome - monthExpense;
 
-  const weekStudy = getStudyBetween(weekStart, weekEnd);
-  const studyMin = weekStudy.reduce((s, x) => s + x.duration_min, 0);
+  const monthNets = Array.from({ length: 6 }, (_, i) => {
+    const m = shiftMonth(ym, i - 5);
+    const tx = m === ym ? monthTx : getTransactionsByMonth(m);
+    return tx.reduce((s, t) => s + (t.type === "gelir" ? t.amount : -t.amount), 0);
+  });
 
-  const last7 = lastNDays(7, today);
-  const studyLast7 = getStudyBetween(last7[0], last7[6]);
-  const studyByDay = new Map<string, number>();
-  for (const s of studyLast7) {
-    studyByDay.set(s.date, (studyByDay.get(s.date) ?? 0) + s.duration_min);
+  /* ----------------------------------- Ders ---------------------------------- */
+  const allStudy = getStudySessions(5000);
+  const todayStudyMin = allStudy.filter((s) => s.date === today).reduce((s, r) => s + r.duration_min, 0);
+  const weekStudyMin = allStudy
+    .filter((s) => weekSet.has(s.date))
+    .reduce((s, r) => s + r.duration_min, 0);
+  const totalStudyMin = allStudy.reduce((s, r) => s + r.duration_min, 0);
+  const studyDayMap = sumByDay(
+    allStudy.filter((s) => s.date >= last7[0] && s.date <= today),
+    (s) => s.date,
+    (s) => s.duration_min,
+  );
+  const studySpark = last7.map((d) => studyDayMap.get(d) ?? 0);
+  const subjectMap = new Map<string, number>();
+  for (const s of allStudy) {
+    subjectMap.set(s.subject, (subjectMap.get(s.subject) ?? 0) + s.duration_min);
   }
-  const studyChart = last7.map((d) => ({
-    label: weekdayShort(d).replace(".", ""),
-    value: studyByDay.get(d) ?? 0,
+  const subjectStats = [...subjectMap.entries()]
+    .map(([subject, minutes]) => ({ subject, minutes }))
+    .sort((a, b) => b.minutes - a.minutes);
+
+  /* ---------------------------------- Hedefler -------------------------------- */
+  const goals = getGoals();
+
+  /* --------------------------------- Takvim verisi ---------------------------- */
+  const weeklyDataFull: DualBarDatum[] = week.map((d) => ({
+    label: capitalize(weekdayShort(d)),
+    a: allStudy
+      .filter((s) => s.date === d)
+      .reduce((sum, s) => sum + s.duration_min, 0),
+    b: weekWorkouts
+      .filter((w) => w.date === d)
+      .reduce((sum, w) => sum + w.duration_min, 0),
     highlight: d === today,
   }));
 
-  const recentTx = getRecentTransactions(5);
-  const totalTasksToday = focusTasks.length + doneToday.length;
+  /* ----------------------------- Yaklaşan etkinlikler ------------------------- */
+  const upcoming: UpcomingItem[] = [
+    ...getUpcomingTasks(today, 5).map((t) => ({
+      id: `task-${t.id}`,
+      title: t.title,
+      date: t.due_date as string,
+      kind: "task" as const,
+      href: "/gorevler",
+    })),
+    ...goals
+      .filter((g) => g.status === "aktif" && g.deadline && g.deadline >= today)
+      .map((g) => ({
+        id: `goal-${g.id}`,
+        title: g.title,
+        date: g.deadline as string,
+        kind: "goal" as const,
+        href: "/hedefler",
+      })),
+  ]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, 5);
+
+  /* ------------------------------ Son aktiviteler ----------------------------- */
+  type DatedActivity = ActivityItem & { ts: string };
+  const dated: DatedActivity[] = [];
+
+  for (const t of getRecentCompletedTasks(3)) {
+    dated.push({
+      id: `task-${t.id}`,
+      kind: "task",
+      title: t.title,
+      meta: `Görev tamamlandı · ${PRIORITY_LABEL[t.priority]} öncelik`,
+      ts: t.completed_at ?? t.created_at,
+    });
+  }
+  for (const w of recentWorkouts) {
+    dated.push({
+      id: `workout-${w.id}`,
+      kind: "workout",
+      title: w.title,
+      meta: `${w.type} · ${formatShort(w.date)}${w.duration_min ? ` · ${formatDuration(w.duration_min)}` : ""}`,
+      ts: w.created_at,
+    });
+  }
+  for (const s of allStudy.slice(0, 3)) {
+    dated.push({
+      id: `study-${s.id}`,
+      kind: "study",
+      title: s.topic || s.subject,
+      meta: `${s.subject} · ${formatShort(s.date)} · ${formatDuration(s.duration_min)}`,
+      ts: s.created_at,
+    });
+  }
+  for (const tx of getRecentTransactions(3)) {
+    const income = tx.type === "gelir";
+    dated.push({
+      id: `tx-${tx.id}`,
+      kind: "finance",
+      title: tx.description || tx.category,
+      meta: `${income ? "Gelir" : "Gider"} · ${formatShort(tx.date)}`,
+      amount: `${income ? "+" : "−"}${formatMoney(tx.amount)}`,
+      tone: income ? "positive" : "negative",
+      ts: tx.created_at,
+    });
+  }
+  for (const n of getNotes().slice(0, 2)) {
+    dated.push({
+      id: `note-${n.id}`,
+      kind: "note",
+      title: n.title,
+      meta: `Not güncellendi · ${formatShort(n.updated_at.slice(0, 10))}`,
+      ts: n.updated_at,
+    });
+  }
+  const recentActivity: ActivityItem[] = dated
+    .sort((a, b) => b.ts.localeCompare(a.ts))
+    .slice(0, 8)
+    .map((item) => ({
+      id: item.id,
+      kind: item.kind,
+      title: item.title,
+      meta: item.meta,
+      amount: item.amount,
+      tone: item.tone,
+    }));
+
+  /* -------------------------------- İstatistikler ----------------------------- */
+  const habitsProgress = {
+    value: habitsDoneToday,
+    max: habits.length,
+  };
+  const todayDone = completedToday.length + habitsDoneToday;
+  const todayTotal = todayTaskTotal + habits.length;
+
+  const widgets: DashboardWidget[] = [
+    {
+      id: "tasks",
+      title: "Bugünün Görevleri",
+      description: "Açık ve odak bekleyen görevler",
+      colSpan: "lg:col-span-1 xl:col-span-7",
+      node: <TasksWidget tasks={focusTasks} openCount={openTasks.length} />,
+    },
+    {
+      id: "habits",
+      title: "Alışkanlık Takibi",
+      description: "Günlük rutinler ve haftalık çizelge",
+      colSpan: "lg:col-span-1 xl:col-span-5",
+      node: <HabitsWidget habits={habits} logs={weekHabitLogs} />,
+    },
+    {
+      id: "weekly",
+      title: "Haftalık Aktivite",
+      description: "Ders ve antrenman süreleri",
+      colSpan: "lg:col-span-2 xl:col-span-8",
+      node: (
+        <WeeklyActivityWidget
+          data={weeklyDataFull}
+          weekStudyMin={weekStudyMin}
+          weekWorkoutMin={weekWorkoutMin}
+        />
+      ),
+    },
+    {
+      id: "upcoming",
+      title: "Yaklaşan Etkinlikler",
+      description: "Teslim tarihleri ve hedef son günleri",
+      colSpan: "lg:col-span-1 xl:col-span-4",
+      node: <UpcomingWidget items={upcoming} />,
+    },
+    {
+      id: "goals",
+      title: "Hedef İlerlemesi",
+      description: "Aktif hedeflerin ilerleme yüzdeleri",
+      colSpan: "lg:col-span-1 xl:col-span-4",
+      node: <GoalsWidget goals={goals} />,
+    },
+    {
+      id: "study",
+      title: "Ders İstatistikleri",
+      description: "Çalışma süresi ve ders dağılımı",
+      colSpan: "lg:col-span-1 xl:col-span-4",
+      node: (
+        <StudyStatsWidget
+          todayMin={todayStudyMin}
+          weekMin={weekStudyMin}
+          totalMin={totalStudyMin}
+          subjects={subjectStats}
+        />
+      ),
+    },
+    {
+      id: "workouts",
+      title: "Haftalık Antrenman",
+      description: "Antrenman sayısı, süre ve kalori",
+      colSpan: "lg:col-span-1 xl:col-span-4",
+      node: (
+        <WorkoutsWidget
+          weekCount={weekWorkouts.length}
+          weekMin={weekWorkoutMin}
+          weekCal={weekWorkoutCal}
+          recent={recentWorkouts}
+        />
+      ),
+    },
+    {
+      id: "recent",
+      title: "Son Aktiviteler",
+      description: "Tüm modüllerden son hareketler",
+      colSpan: "lg:col-span-2 xl:col-span-12",
+      node: <RecentActivityWidget items={recentActivity} />,
+    },
+  ];
 
   return (
     <div className="animate-fade-up">
-      {/* Karşılama */}
-      <section className="relative mb-8 overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-br from-indigo-600/25 via-violet-600/10 to-transparent p-6 sm:p-8">
-        <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-indigo-500/25 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 right-32 h-48 w-48 rounded-full bg-fuchsia-500/15 blur-3xl" />
-        <div className="relative">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-300/80">
-            {formatFull(today)}
-          </p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            {greeting} 👋
-          </h1>
-          <p className="mt-2 max-w-xl text-sm text-slate-300/80">
-            Bugünün özeti aşağıda. Küçük adımlar büyük fark yaratır — hadi başlayalım.
-          </p>
-        </div>
-      </section>
+      <WelcomeHero
+        name={profileName}
+        greeting={greeting}
+        dateLabel={formatFull(today)}
+        done={todayDone}
+        total={todayTotal}
+      />
 
-      {/* Özet kartları */}
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      {/* Beş ana istatistik kartı — tümü gerçek verilerden */}
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <StatCard
-          label="Bugünkü Görevler"
-          value={`${doneToday.length}/${totalTasksToday}`}
-          hint="tamamlanan / odak görevi"
-          icon={<ListChecks className="h-4 w-4" />}
+          label="Açık Görevler"
+          value={openTasks.length}
+          hint={`${completedToday.length} bugün tamamlandı${overdueCount > 0 ? ` · ${overdueCount} gecikmiş` : ""}`}
+          icon={<ListChecks className="h-[18px] w-[18px]" />}
           accent="sky"
-          progress={{ value: doneToday.length, max: totalTasksToday }}
+          progress={{ value: completedToday.length, max: todayTaskTotal }}
+          spark={{ values: tasksSpark, color: "#60a5fa" }}
         />
         <StatCard
           label="Alışkanlıklar"
-          value={`${habitsDoneToday}/${habits.length}`}
-          hint="bugün tamamlanan"
-          icon={<Repeat2 className="h-4 w-4" />}
-          accent="emerald"
-          progress={{ value: habitsDoneToday, max: habits.length }}
+          value={habits.length > 0 ? `${habitsDoneToday}/${habits.length}` : "—"}
+          hint={
+            habits.length > 0
+              ? `bugün işaretlendi${bestStreak > 0 ? ` · en iyi seri ${bestStreak} gün` : ""}`
+              : "henüz alışkanlık eklenmedi"
+          }
+          icon={<Repeat2 className="h-[18px] w-[18px]" />}
+          accent="indigo"
+          progress={habitsProgress}
+          spark={{ values: habitsSpark, color: "#a78bfa" }}
         />
         <StatCard
-          label="Antrenman"
-          value={
-            <>
-              {weekWorkouts.length}
-              <span className="ml-1.5 text-sm font-medium text-slate-400">antrenman</span>
-            </>
+          label="Haftalık Antrenman"
+          value={weekWorkouts.length}
+          hint={
+            weekWorkoutMin > 0
+              ? `${formatDuration(weekWorkoutMin)} · ${formatNumber(weekWorkoutCal)} kcal`
+              : "bu hafta henüz antrenman yok"
           }
-          hint={`bu hafta · ${formatDuration(weekWorkoutMin)}`}
-          icon={<Dumbbell className="h-4 w-4" />}
+          icon={<Dumbbell className="h-[18px] w-[18px]" />}
           accent="orange"
+          spark={{ values: workoutSpark, color: "#fb923c" }}
         />
         <StatCard
-          label="Finans"
-          value={formatMoney(net)}
-          hint="bu ay net bakiye"
-          icon={<Wallet className="h-4 w-4" />}
-          accent={net >= 0 ? "emerald" : "rose"}
+          label="Aylık Net Bakiye"
+          value={formatMoney(monthNet)}
+          hint={`${formatMoney(monthIncome)} gelir · ${formatMoney(monthExpense)} gider`}
+          icon={<Wallet className="h-[18px] w-[18px]" />}
+          accent={monthNet >= 0 ? "emerald" : "rose"}
+          valueClass={monthNet >= 0 ? "text-positive" : "text-negative"}
+          spark={{ values: monthNets, color: monthNet >= 0 ? "#34d399" : "#fb7185" }}
         />
         <StatCard
-          label="Ders & Çalışma"
-          value={
-            <>
-              {formatNumber(studyMin)}
-              <span className="ml-1.5 text-sm font-medium text-slate-400">dk</span>
-            </>
-          }
-          hint="bu hafta toplam"
-          icon={<BookOpen className="h-4 w-4" />}
-          accent="fuchsia"
+          label="Ders Çalışması"
+          value={weekStudyMin > 0 ? formatDuration(weekStudyMin) : "—"}
+          hint={`bu hafta · bugün ${formatDuration(todayStudyMin)}`}
+          icon={<BookOpen className="h-[18px] w-[18px]" />}
+          accent="amber"
+          spark={{ values: studySpark, color: "#fbbf24" }}
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Sol sütun */}
-        <div className="space-y-6 lg:col-span-2">
-          <Card>
-            <SectionTitle
-              icon={<ListChecks className="h-[18px] w-[18px]" />}
-              title="Bugünün Görevleri"
-              subtitle="Bugüne ve gecikmiş açık görevler ile bugün tamamlananlar"
-              action={<SeeAll href="/gorevler" />}
-            />
-            {focusTasks.length === 0 && doneToday.length === 0 ? (
-              <EmptyState
-                icon={<ListChecks className="h-5 w-5" />}
-                title="Bugün için açık görev yok"
-                description="Yeni bir görev ekleyerek güne başla ya da biraz nefes al."
-                action={
-                  <Link
-                    href="/gorevler"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500/15 px-3 py-1.5 text-xs font-medium text-indigo-300 ring-1 ring-indigo-400/20 transition hover:bg-indigo-500/25"
-                  >
-                    Görev ekle
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                }
-              />
-            ) : (
-              <ul className="space-y-2">
-                {[...focusTasks, ...doneToday].map((t) => {
-                  const done = t.status === "tamamlandi";
-                  return (
-                    <li
-                      key={t.id}
-                      className="flex items-start gap-3 rounded-xl border border-white/[0.05] bg-white/[0.02] p-3.5 transition hover:bg-white/[0.04]"
-                    >
-                      <form action={toggleTask}>
-                        <input type="hidden" name="id" value={t.id} />
-                        <button
-                          type="submit"
-                          aria-label={done ? "Görevi geri al" : "Görevi tamamla"}
-                          className={`mt-0.5 flex h-5 w-5 items-center justify-center rounded-md border transition ${
-                            done
-                              ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-300"
-                              : "border-white/20 text-transparent hover:border-indigo-400 hover:text-indigo-300"
-                          }`}
-                        >
-                          <Check className="h-3.5 w-3.5" strokeWidth={3} />
-                        </button>
-                      </form>
-                      <div className="min-w-0 flex-1">
-                        <p
-                          className={`text-sm font-medium ${
-                            done ? "text-slate-500 line-through" : "text-slate-100"
-                          }`}
-                        >
-                          {t.title}
-                        </p>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                          <Badge tone={PRIORITY_TONE[t.priority]}>
-                            {PRIORITY_LABEL[t.priority]}
-                          </Badge>
-                          <Badge tone="slate">{t.category}</Badge>
-                          {t.due_date && !done ? (
-                            <Badge tone={t.due_date < today ? "rose" : "sky"}>
-                              {t.due_date < today ? "Gecikmiş · " : ""}
-                              {formatShort(t.due_date)}
-                            </Badge>
-                          ) : null}
-                        </div>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </Card>
-
-          <Card>
-            <SectionTitle
-              icon={<BookOpen className="h-[18px] w-[18px]" />}
-              title="Son 7 Gün · Çalışma"
-              subtitle="Günlük toplam ders süresi (dakika)"
-              action={<SeeAll href="/ders" label="Derse git" />}
-            />
-            <BarChart data={studyChart} gradient="from-fuchsia-500 to-purple-400" unit="dk" />
-          </Card>
-        </div>
-
-        {/* Sağ sütun */}
-        <div className="space-y-6">
-          <Card>
-            <SectionTitle
-              icon={<Repeat2 className="h-[18px] w-[18px]" />}
-              title="Bugünün Alışkanlıkları"
-              subtitle={`${habitsDoneToday}/${habits.length} tamamlandı`}
-              action={<SeeAll href="/aliskanliklar" />}
-            />
-            {habits.length === 0 ? (
-              <EmptyState
-                icon={<Repeat2 className="h-5 w-5" />}
-                title="Henüz alışkanlık yok"
-                description="Takip etmek istediğin ilk alışkanlığı ekle."
-              />
-            ) : (
-              <div className="space-y-2">
-                {habits.map((h) => {
-                  const done = habitDone.has(`${h.id}|${today}`);
-                  return (
-                    <form action={toggleHabit} key={h.id}>
-                      <input type="hidden" name="habit_id" value={h.id} />
-                      <input type="hidden" name="date" value={today} />
-                      <button
-                        type="submit"
-                        className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition ${
-                          done
-                            ? "border-emerald-400/25 bg-emerald-500/10"
-                            : "border-white/[0.05] bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.04]"
-                        }`}
-                      >
-                        <span
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-lg"
-                          style={{ backgroundColor: `${h.color}22` }}
-                        >
-                          {h.icon}
-                        </span>
-                        <span
-                          className={`flex-1 text-sm font-medium ${
-                            done ? "text-emerald-200" : "text-slate-200"
-                          }`}
-                        >
-                          {h.name}
-                        </span>
-                        <span
-                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition ${
-                            done
-                              ? "border-emerald-400 bg-emerald-500 text-white"
-                              : "border-white/15 text-transparent"
-                          }`}
-                        >
-                          <Check className="h-3.5 w-3.5" strokeWidth={3} />
-                        </span>
-                      </button>
-                    </form>
-                  );
-                })}
-              </div>
-            )}
-          </Card>
-
-          <Card>
-            <SectionTitle
-              icon={<Dumbbell className="h-[18px] w-[18px]" />}
-              title="Bu Haftanın Antrenmanları"
-              subtitle={`${weekWorkouts.length} antrenman · ${formatDuration(weekWorkoutMin)}`}
-              action={<SeeAll href="/antrenman" />}
-            />
-            {weekWorkouts.length === 0 ? (
-              <EmptyState
-                icon={<Dumbbell className="h-5 w-5" />}
-                title="Bu hafta henüz antrenman yok"
-                description="İlk antrenmanını kaydet, seriyi başlat."
-              />
-            ) : (
-              <ul className="space-y-2">
-                {weekWorkouts.slice(0, 4).map((w) => {
-                  const info = workoutTypeInfo(w.type);
-                  return (
-                    <li
-                      key={w.id}
-                      className="flex items-center gap-3 rounded-xl border border-white/[0.05] bg-white/[0.02] px-3.5 py-3"
-                    >
-                      <span
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-base"
-                        style={{ backgroundColor: `${info.color}22` }}
-                      >
-                        {info.emoji}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-slate-100">{w.title}</p>
-                        <p className="text-xs text-slate-500">
-                          {formatShort(w.date)} · {w.type}
-                        </p>
-                      </div>
-                      <span className="shrink-0 text-xs font-semibold text-orange-300">
-                        {formatDuration(w.duration_min)}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </Card>
-
-          <Card>
-            <SectionTitle
-              icon={<Wallet className="h-[18px] w-[18px]" />}
-              title="Son İşlemler"
-              subtitle="En yeni gelir ve giderler"
-              action={<SeeAll href="/finans" />}
-            />
-            {recentTx.length === 0 ? (
-              <EmptyState
-                icon={<Wallet className="h-5 w-5" />}
-                title="Henüz işlem yok"
-                description="İlk gelir veya giderini ekleyerek takibe başla."
-              />
-            ) : (
-              <ul className="divide-y divide-white/[0.05]">
-                {recentTx.map((t) => (
-                  <li key={t.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
-                    <span
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold ${
-                        t.type === "gelir"
-                          ? "bg-emerald-500/15 text-emerald-300"
-                          : "bg-rose-500/15 text-rose-300"
-                      }`}
-                    >
-                      {t.type === "gelir" ? "+" : "−"}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-slate-100">
-                        {t.description || t.category}
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        {t.category} · {formatShort(t.date)}
-                      </p>
-                    </div>
-                    <span
-                      className={`shrink-0 text-sm font-semibold tabular-nums ${
-                        t.type === "gelir" ? "text-emerald-300" : "text-rose-300"
-                      }`}
-                    >
-                      {t.type === "gelir" ? "+" : "−"}
-                      {formatMoney(t.amount)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-        </div>
-      </div>
+      <DashboardWidgets widgets={widgets} />
     </div>
   );
 }

@@ -6,9 +6,9 @@ const DB_PATH =
   process.env.LIFEOS_DB_PATH ?? path.join(process.cwd(), "data", "lifeos.db");
 
 declare global {
-  // eslint-disable-next-line no-var
   var __lifeosDb: DatabaseSync | undefined;
 }
+
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS tasks (
@@ -69,6 +69,34 @@ CREATE TABLE IF NOT EXISTS study_sessions (
   duration_min INTEGER NOT NULL,
   notes TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS goals (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  category TEXT NOT NULL DEFAULT 'Kişisel',
+  target_value REAL NOT NULL DEFAULT 100,
+  current_value REAL NOT NULL DEFAULT 0,
+  unit TEXT NOT NULL DEFAULT '',
+  deadline TEXT,
+  status TEXT NOT NULL DEFAULT 'aktif',
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS notes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  content TEXT NOT NULL DEFAULT '',
+  color TEXT NOT NULL DEFAULT 'violet',
+  pinned INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
 );
 
 CREATE INDEX IF NOT EXISTS idx_tasks_status ON tasks(status);

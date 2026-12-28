@@ -50,6 +50,11 @@ export function lastNDays(n: number, end: string = todayStr()): string[] {
   return Array.from({ length: n }, (_, i) => addDays(end, -(n - 1 - i)));
 }
 
+/** İki tarih arasındaki gün farkı (to - from) */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((parseDate(to).getTime() - parseDate(from).getTime()) / 86_400_000);
+}
+
 export function isValidDateStr(s: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
   const d = parseDate(s);

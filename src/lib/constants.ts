@@ -97,6 +97,27 @@ export const INCOME_CATEGORIES = [
   "Diğer",
 ] as const;
 
+export const GOAL_CATEGORIES = [
+  "Kariyer",
+  "Sağlık",
+  "Finans",
+  "Öğrenim",
+  "Kişisel",
+] as const;
+
+export const NOTE_COLORS = [
+  { value: "violet", label: "Mor", hex: "#8B5CF6" },
+  { value: "blue", label: "Mavi", hex: "#3B82F6" },
+  { value: "emerald", label: "Yeşil", hex: "#34D399" },
+  { value: "amber", label: "Sarı", hex: "#FBBF24" },
+  { value: "rose", label: "Kırmızı", hex: "#FB7185" },
+  { value: "slate", label: "Gri", hex: "#94A3B8" },
+] as const;
+
+export function noteColorHex(value: string): string {
+  return NOTE_COLORS.find((c) => c.value === value)?.hex ?? "#8B5CF6";
+}
+
 export const CHART_COLORS = [
   "#6366f1",
   "#10b981",

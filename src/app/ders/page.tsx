@@ -24,7 +24,7 @@ import {
   weekDays,
   weekdayShort,
 } from "@/lib/dates";
-import { formatDuration, formatNumber } from "@/lib/format";
+import { formatDuration } from "@/lib/format";
 import { getStudySessions } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Ders & Çalışma" };
@@ -105,7 +105,7 @@ export default async function StudyPage() {
             favorite ? (
               <span className="block truncate text-xl">{favorite[0]}</span>
             ) : (
-              <span className="text-slate-500">—</span>
+              <span className="text-muted/80">—</span>
             )
           }
           hint={favorite ? formatDuration(favorite[1]) : "henüz veri yok"}
@@ -147,7 +147,7 @@ export default async function StudyPage() {
             </div>
             <div className="col-span-2 sm:col-span-3">
               <label htmlFor="s-topic" className={labelCls}>
-                Alt Başlık <span className="normal-case text-slate-600">(opsiyonel)</span>
+                Alt Başlık <span className="normal-case text-muted/60">(opsiyonel)</span>
               </label>
               <input
                 id="s-topic"
@@ -186,7 +186,7 @@ export default async function StudyPage() {
             </div>
             <div className="sm:col-span-2">
               <label htmlFor="s-notes" className={labelCls}>
-                Not <span className="normal-case text-slate-600">(opsiyonel)</span>
+                Not <span className="normal-case text-muted/60">(opsiyonel)</span>
               </label>
               <input
                 id="s-notes"
@@ -213,7 +213,7 @@ export default async function StudyPage() {
             title="Son 7 Gün"
             subtitle="Günlük çalışma süresi (dakika)"
           />
-          <BarChart data={chartData} gradient="from-fuchsia-500 to-purple-400" unit="dk" />
+          <BarChart data={chartData} gradient="from-primary to-accent" unit="dk" />
         </Card>
 
         <Card>
@@ -237,12 +237,12 @@ export default async function StudyPage() {
                       className="h-2.5 w-2.5 shrink-0 rounded-full"
                       style={{ backgroundColor: subjectColor.get(name) }}
                     />
-                    <span className="flex-1 truncate font-medium text-slate-200">{name}</span>
-                    <span className="text-xs font-semibold tabular-nums text-slate-400">
+                    <span className="flex-1 truncate font-medium text-ink/90">{name}</span>
+                    <span className="text-xs font-semibold tabular-nums text-muted">
                       {formatDuration(min)}
                     </span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-white/[0.06]">
+                  <div className="h-2 overflow-hidden rounded-full bg-line/60">
                     <div
                       className="h-full rounded-full"
                       style={{
@@ -278,7 +278,7 @@ export default async function StudyPage() {
               return (
                 <li
                   key={s.id}
-                  className="flex items-start gap-4 rounded-xl border border-white/[0.05] bg-white/[0.02] p-4 transition hover:bg-white/[0.04]"
+                  className="flex items-start gap-4 rounded-xl border border-line/70 bg-elevated/30 p-4 transition hover:bg-elevated/70"
                 >
                   <span
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-bold"
@@ -292,8 +292,8 @@ export default async function StudyPage() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <p className="text-sm font-semibold text-slate-100">{s.subject}</p>
-                      {s.topic ? <span className="text-xs text-slate-400">· {s.topic}</span> : null}
+                      <p className="text-sm font-semibold text-ink">{s.subject}</p>
+                      {s.topic ? <span className="text-xs text-muted">· {s.topic}</span> : null}
                     </div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       <Badge tone="fuchsia">
@@ -303,7 +303,7 @@ export default async function StudyPage() {
                       <Badge tone="slate">{formatShort(s.date)}</Badge>
                     </div>
                     {s.notes ? (
-                      <p className="mt-2 text-xs leading-relaxed text-slate-400">{s.notes}</p>
+                      <p className="mt-2 text-xs leading-relaxed text-muted">{s.notes}</p>
                     ) : null}
                   </div>
                   <DeleteButton

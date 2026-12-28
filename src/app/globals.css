@@ -1,8 +1,49 @@
 @import "tailwindcss";
 
+/* --------------------------------------------------------------------------
+   LifeOS tasarım token'ları
+   Tüm renkler burada tanımlıdır; bileşenler yalnızca token sınıflarını kullanır.
+   -------------------------------------------------------------------------- */
+@theme {
+  --color-canvas: #090b10;
+  --color-surface: #0f131b;
+  --color-card: #121620;
+  --color-elevated: #171d29;
+  --color-line: #252b38;
+
+  --color-primary: #8b5cf6;
+  --color-primary-soft: #a78bfa;
+  --color-accent: #3b82f6;
+
+  --color-ink: #f1f5f9;
+  --color-muted: #94a3b8;
+
+  --color-positive: #34d399;
+  --color-negative: #fb7185;
+  --color-warning: #fbbf24;
+}
+
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Açık tema hazırlığı — ileride <html data-theme="light"> ile etkinleştirilir */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-canvas: #f5f6fa;
+  --color-surface: #ffffff;
+  --color-card: #ffffff;
+  --color-elevated: #f1f3f9;
+  --color-line: #e2e8f0;
+  --color-primary: #7c3aed;
+  --color-primary-soft: #6d28d9;
+  --color-accent: #2563eb;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+  --color-positive: #059669;
+  --color-negative: #e11d48;
+  --color-warning: #d97706;
 }
 
 html {
@@ -11,18 +52,21 @@ html {
 
 body {
   min-height: 100vh;
-  background-color: #060912;
+  background-color: var(--color-canvas);
   background-image:
-    radial-gradient(1100px 600px at 85% -10%, rgba(99, 102, 241, 0.16), transparent 60%),
-    radial-gradient(900px 500px at -10% 10%, rgba(168, 85, 247, 0.1), transparent 55%),
-    radial-gradient(800px 500px at 50% 110%, rgba(16, 185, 129, 0.06), transparent 60%);
+    radial-gradient(920px 480px at 82% -10%, rgba(139, 92, 246, 0.1), transparent 62%),
+    radial-gradient(760px 420px at -5% 0%, rgba(59, 130, 246, 0.07), transparent 58%);
   background-attachment: fixed;
-  color: #e2e8f0;
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: rgba(99, 102, 241, 0.4);
+  background: rgba(139, 92, 246, 0.38);
+  color: #fff;
 }
 
 ::-webkit-scrollbar {
@@ -33,13 +77,13 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.2);
+  background: rgba(148, 163, 184, 0.22);
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.35);
+  background: rgba(148, 163, 184, 0.38);
   background-clip: content-box;
 }
 
@@ -47,6 +91,13 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(0.7);
   cursor: pointer;
 }
+
+:focus-visible {
+  outline: 2px solid rgba(139, 92, 246, 0.6);
+  outline-offset: 2px;
+}
+
+/* ------------------------------- Animasyonlar ------------------------------ */
 
 @keyframes fade-up {
   from {
@@ -60,5 +111,55 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 .animate-fade-up {
-  animation: fade-up 0.35s ease both;
+  animation: fade-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-toast-in {
+  animation: toast-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background-color: var(--color-elevated);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-ink) 6%, transparent),
+    transparent
+  );
+  animation: shimmer 1.6s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-toast-in,
+  .skeleton::after {
+    animation: none;
+  }
 }

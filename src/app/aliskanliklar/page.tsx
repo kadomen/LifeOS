@@ -93,7 +93,7 @@ export default async function HabitsPage() {
           value={
             <>
               {longestStreak}
-              <span className="ml-1.5 text-sm font-medium text-slate-400">gün</span>
+              <span className="ml-1.5 text-sm font-medium text-muted">gün</span>
             </>
           }
           hint="kesintisiz devam eden"
@@ -111,7 +111,7 @@ export default async function HabitsPage() {
 
       {/* Yeni alışkanlık */}
       <Card className="mb-6">
-        <h2 className="mb-4 text-base font-semibold text-slate-100">Yeni Alışkanlık Ekle</h2>
+        <h2 className="mb-4 text-base font-semibold text-ink">Yeni Alışkanlık Ekle</h2>
         <form action={createHabit} className="grid grid-cols-2 gap-4 lg:grid-cols-12">
           <div className="col-span-2 lg:col-span-4">
             <label htmlFor="habit-name" className={labelCls}>
@@ -181,7 +181,7 @@ export default async function HabitsPage() {
           />
         </Card>
       ) : (
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {stats.map(({ habit, dates, weekCount, streak, total }) => {
             const targetPct = Math.min(100, Math.round((weekCount / habit.target_per_week) * 100));
             const reached = weekCount >= habit.target_per_week;
@@ -198,7 +198,7 @@ export default async function HabitsPage() {
                     {habit.icon}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-base font-semibold text-slate-100">
+                    <h3 className="truncate text-base font-semibold text-ink">
                       {habit.name}
                     </h3>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -223,17 +223,17 @@ export default async function HabitsPage() {
                 {/* Haftalık ilerleme */}
                 <div className="mb-4">
                   <div className="mb-1.5 flex items-center justify-between text-xs">
-                    <span className="text-slate-400">
+                    <span className="text-muted">
                       Bu hafta{" "}
-                      <span className="font-semibold text-slate-200">
+                      <span className="font-semibold text-ink/90">
                         {weekCount}/{habit.target_per_week}
                       </span>
                     </span>
-                    <span className={reached ? "font-medium text-emerald-300" : "text-slate-500"}>
+                    <span className={reached ? "font-medium text-positive" : "text-muted/80"}>
                       {reached ? "Hedefe ulaşıldı 🎉" : `Hedefe ${habit.target_per_week - weekCount} gün kaldı`}
                     </span>
                   </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+                  <div className="h-1.5 overflow-hidden rounded-full bg-line/60">
                     <div
                       className="h-full rounded-full transition-all"
                       style={{
@@ -257,7 +257,7 @@ export default async function HabitsPage() {
                         <input type="hidden" name="date" value={d} />
                         <span
                           className={`text-[10px] font-semibold uppercase tracking-wide ${
-                            isToday ? "text-indigo-300" : "text-slate-500"
+                            isToday ? "text-primary-soft" : "text-muted/80"
                           }`}
                         >
                           {label}
@@ -271,10 +271,10 @@ export default async function HabitsPage() {
                             done
                               ? "text-white shadow-lg"
                               : isFuture
-                                ? "cursor-not-allowed border-white/[0.04] bg-white/[0.01] text-slate-700"
+                                ? "cursor-not-allowed border-line/70 bg-elevated/30 text-muted/50"
                                 : isToday
-                                  ? "border-indigo-400/50 bg-indigo-500/10 text-indigo-200 hover:bg-indigo-500/20"
-                                  : "border-white/[0.08] bg-white/[0.02] text-slate-500 hover:border-white/20 hover:bg-white/[0.05] hover:text-slate-300"
+                                  ? "border-primary/50 bg-primary/10 text-primary-soft hover:bg-primary/20"
+                                  : "border-line/70 bg-elevated/30 text-muted/80 hover:border-line hover:bg-elevated/70 hover:text-ink/80"
                           }`}
                           style={
                             done
@@ -292,7 +292,7 @@ export default async function HabitsPage() {
                     );
                   })}
                 </div>
-                <p className="mt-3 text-center text-[11px] text-slate-600">
+                <p className="mt-3 text-center text-[11px] text-muted/60">
                   {weekStart.slice(8)} – {weekEnd.slice(8)} {formatMonthShort(weekEnd)}
                 </p>
               </Card>

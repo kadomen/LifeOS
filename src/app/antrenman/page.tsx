@@ -91,7 +91,7 @@ export default async function WorkoutsPage() {
           value={
             <>
               {weekWorkouts.length}
-              <span className="ml-1.5 text-sm font-medium text-slate-400">kez</span>
+              <span className="ml-1.5 text-sm font-medium text-muted">kez</span>
             </>
           }
           hint={`toplam ${formatDuration(weekMin)}`}
@@ -110,7 +110,7 @@ export default async function WorkoutsPage() {
           value={
             <>
               {formatNumber(weekCal)}
-              <span className="ml-1.5 text-sm font-medium text-slate-400">kcal</span>
+              <span className="ml-1.5 text-sm font-medium text-muted">kcal</span>
             </>
           }
           hint="tahmini yakılan"
@@ -128,7 +128,7 @@ export default async function WorkoutsPage() {
 
       {/* Yeni antrenman */}
       <Card className="mb-6">
-        <h2 className="mb-4 text-base font-semibold text-slate-100">Yeni Antrenman Kaydet</h2>
+        <h2 className="mb-4 text-base font-semibold text-ink">Yeni Antrenman Kaydet</h2>
         <form action={createWorkout} className="grid grid-cols-2 gap-4 lg:grid-cols-12">
           <div className="col-span-2 lg:col-span-3">
             <label htmlFor="w-title" className={labelCls}>
@@ -204,7 +204,7 @@ export default async function WorkoutsPage() {
           </div>
           <div className="col-span-2 lg:col-span-2">
             <label htmlFor="w-notes" className={labelCls}>
-              Not <span className="normal-case text-slate-600">(opsiyonel)</span>
+              Not <span className="normal-case text-muted/60">(opsiyonel)</span>
             </label>
             <input
               id="w-notes"
@@ -230,7 +230,7 @@ export default async function WorkoutsPage() {
             title="Son 7 Gün"
             subtitle="Günlük antrenman süresi (dakika)"
           />
-          <BarChart data={chartData} gradient="from-orange-500 to-amber-400" unit="dk" />
+          <BarChart data={chartData} gradient="from-warning to-[#fde68a]" unit="dk" />
         </Card>
         <Card>
           <SectionTitle
@@ -250,12 +250,12 @@ export default async function WorkoutsPage() {
                 <li key={info.value}>
                   <div className="mb-1.5 flex items-center gap-2 text-sm">
                     <span>{info.emoji}</span>
-                    <span className="flex-1 font-medium text-slate-200">{info.value}</span>
-                    <span className="text-xs font-semibold tabular-nums text-slate-400">
+                    <span className="flex-1 font-medium text-ink/90">{info.value}</span>
+                    <span className="text-xs font-semibold tabular-nums text-muted">
                       {formatDuration(min)}
                     </span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-white/[0.06]">
+                  <div className="h-2 overflow-hidden rounded-full bg-line/60">
                     <div
                       className="h-full rounded-full"
                       style={{
@@ -291,7 +291,7 @@ export default async function WorkoutsPage() {
               return (
                 <li
                   key={w.id}
-                  className="flex items-start gap-4 rounded-xl border border-white/[0.05] bg-white/[0.02] p-4 transition hover:bg-white/[0.04]"
+                  className="flex items-start gap-4 rounded-xl border border-line/70 bg-elevated/30 p-4 transition hover:bg-elevated/70"
                 >
                   <span
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-lg"
@@ -304,8 +304,8 @@ export default async function WorkoutsPage() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <p className="text-sm font-semibold text-slate-100">{w.title}</p>
-                      <span className="text-xs text-slate-500">· {formatShort(w.date)}</span>
+                      <p className="text-sm font-semibold text-ink">{w.title}</p>
+                      <span className="text-xs text-muted/80">· {formatShort(w.date)}</span>
                     </div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       <Badge tone="orange">{w.type}</Badge>
@@ -326,7 +326,7 @@ export default async function WorkoutsPage() {
                       ) : null}
                     </div>
                     {w.notes ? (
-                      <p className="mt-2 text-xs leading-relaxed text-slate-400">{w.notes}</p>
+                      <p className="mt-2 text-xs leading-relaxed text-muted">{w.notes}</p>
                     ) : null}
                   </div>
                   <DeleteButton

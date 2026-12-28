@@ -23,6 +23,15 @@ export function formatDuration(minutes: number): string {
   return rest === 0 ? `${h} sa` : `${h} sa ${rest} dk`;
 }
 
+/** "Abdul Rahman" → "AR" */
+export function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "L";
+  const letters =
+    parts.length >= 2 ? parts[0][0] + parts[1][0] : parts[0].slice(0, 2);
+  return letters.toLocaleUpperCase("tr-TR");
+}
+
 /** 25 → "25:00" */
 export function formatClock(totalSeconds: number): string {
   const s = Math.max(0, totalSeconds);

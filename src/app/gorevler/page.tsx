@@ -56,8 +56,8 @@ function TaskList({ tasks, today }: { tasks: Task[]; today: string }) {
             key={t.id}
             className={`flex items-start gap-3 rounded-xl border p-4 transition ${
               done
-                ? "border-white/[0.04] bg-white/[0.015]"
-                : "border-white/[0.06] bg-white/[0.025] hover:border-white/[0.12] hover:bg-white/[0.04]"
+                ? "border-line/70 bg-elevated/30"
+                : "border-line/70 bg-elevated/30 hover:border-line/70 hover:bg-elevated/70"
             }`}
           >
             <form action={toggleTask}>
@@ -68,8 +68,8 @@ function TaskList({ tasks, today }: { tasks: Task[]; today: string }) {
                 title={done ? "Geri al" : "Tamamla"}
                 className={`mt-0.5 flex h-5 w-5 items-center justify-center rounded-md border transition ${
                   done
-                    ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-300"
-                    : "border-white/20 text-transparent hover:border-indigo-400 hover:text-indigo-300"
+                    ? "border-positive/60 bg-positive/20 text-positive"
+                    : "border-line text-transparent hover:border-primary hover:text-primary-soft"
                 }`}
               >
                 <Check className="h-3.5 w-3.5" strokeWidth={3} />
@@ -79,7 +79,7 @@ function TaskList({ tasks, today }: { tasks: Task[]; today: string }) {
             <div className="min-w-0 flex-1">
               <p
                 className={`text-sm font-medium ${
-                  done ? "text-slate-500 line-through" : "text-slate-100"
+                  done ? "text-muted/80 line-through" : "text-ink"
                 }`}
               >
                 {t.title}
@@ -87,7 +87,7 @@ function TaskList({ tasks, today }: { tasks: Task[]; today: string }) {
               {t.description ? (
                 <p
                   className={`mt-1 text-xs leading-relaxed ${
-                    done ? "text-slate-600" : "text-slate-400"
+                    done ? "text-muted/60" : "text-muted"
                   }`}
                 >
                   {t.description}
@@ -184,7 +184,7 @@ export default async function TasksPage({
 
       {/* Yeni görev */}
       <Card className="mb-6">
-        <h2 className="mb-4 text-base font-semibold text-slate-100">Yeni Görev Ekle</h2>
+        <h2 className="mb-4 text-base font-semibold text-ink">Yeni Görev Ekle</h2>
         <form action={createTask} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
           <div className="sm:col-span-2 lg:col-span-6">
             <label htmlFor="task-title" className={labelCls}>
@@ -231,7 +231,7 @@ export default async function TasksPage({
           </div>
           <div className="sm:col-span-2 lg:col-span-10">
             <label htmlFor="task-desc" className={labelCls}>
-              Açıklama <span className="normal-case text-slate-600">(opsiyonel)</span>
+              Açıklama <span className="normal-case text-muted/60">(opsiyonel)</span>
             </label>
             <input
               id="task-desc"
@@ -258,16 +258,16 @@ export default async function TasksPage({
             href={f.value === "tumu" ? "/gorevler" : `/gorevler?durum=${f.value}`}
             className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition ${
               filter === f.value
-                ? "border-indigo-400/30 bg-indigo-500/15 text-indigo-200"
-                : "border-white/[0.07] bg-white/[0.02] text-slate-400 hover:bg-white/[0.05] hover:text-slate-200"
+                ? "border-primary/40 bg-primary/15 text-primary-soft"
+                : "border-line/70 bg-elevated/30 text-muted hover:bg-elevated/70 hover:text-ink/90"
             }`}
           >
             {f.label}
             <span
               className={`rounded-md px-1.5 py-0.5 text-[11px] tabular-nums ${
                 filter === f.value
-                  ? "bg-indigo-400/20 text-indigo-200"
-                  : "bg-white/[0.06] text-slate-500"
+                  ? "bg-primary/20 text-primary-soft"
+                  : "bg-line/60 text-muted/80"
               }`}
             >
               {counts[f.value]}
@@ -289,7 +289,7 @@ export default async function TasksPage({
         <div className="space-y-6">
           <Card>
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-100">Açık Görevler</h2>
+              <h2 className="text-base font-semibold text-ink">Açık Görevler</h2>
               <Badge tone="sky">{open.length}</Badge>
             </div>
             {open.length === 0 ? (
@@ -304,7 +304,7 @@ export default async function TasksPage({
           </Card>
           <Card>
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-100">Tamamlananlar</h2>
+              <h2 className="text-base font-semibold text-ink">Tamamlananlar</h2>
               <Badge tone="emerald">{completed.length}</Badge>
             </div>
             {completed.length === 0 ? (
@@ -321,7 +321,7 @@ export default async function TasksPage({
       ) : (
         <Card>
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-100">
+            <h2 className="text-base font-semibold text-ink">
               {filter === "acik" ? "Açık Görevler" : "Tamamlananlar"}
             </h2>
             <Badge tone={filter === "acik" ? "sky" : "emerald"}>{visible.length}</Badge>

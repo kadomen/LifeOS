@@ -6,7 +6,7 @@ export function DeleteButton({
   action,
   fields,
   confirmText = "Bu kaydı silmek istediğine emin misin?",
-  className = "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-rose-500/10 hover:text-rose-400",
+  className = "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted/80 transition hover:bg-negative/10 hover:text-negative",
 }: {
   action: (formData: FormData) => Promise<void>;
   fields: Record<string, string | number>;
