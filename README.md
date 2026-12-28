@@ -4,6 +4,14 @@ Kişisel yaşam işletim sistemi: görevlerini, alışkanlıklarını, hedefleri
 
 Tek kullanıcı için tasarlandı; tüm veriler bu bilgisayarda, proje klasöründeki `data/lifeos.db` SQLite dosyasında saklanır. Hiçbir veri dışarı gönderilmez.
 
+![Genel Bakış](docs/screenshots/dashboard.jpg)
+
+## Ekran Görüntüleri
+
+| Takvim | Analiz |
+| --- | --- |
+| ![Takvim](docs/screenshots/takvim.jpg) | ![Analiz](docs/screenshots/analiz.jpg) |
+
 ## Çalıştırma
 
 ```bash
@@ -117,3 +125,7 @@ Tüm verilerin tek dosyada: `data/lifeos.db`. Bu dosyayı kopyalayarak yedek ala
 - Finans için bütçe limitleri ve tekrarlayan işlemler
 - Aylık/haftalık raporlar ve dışa aktarma (CSV)
 - Veri yedeği alma / geri yükleme ekranı
+
+## Lisans
+
+[MIT](LICENSE)
